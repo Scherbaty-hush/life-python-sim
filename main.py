@@ -1,6 +1,22 @@
+import random
+
 craft_recepies = {
-    "аптечка": ("марля","спирт")
+    "аптечка": ("марля", "спирт")
 }
+
+
+def show_stats(level: int, energy: int, hunger: int, coins: int):
+    print(f"Твой уровень:{level}, Енергия:{energy}, Насыщенность:{hunger}, Капитал:{coins}")
+
+
+def see_inventory(inventory: dict):
+    if len(inventory) == 0:
+        print("- инвентарь пуст")
+        return
+
+    for item, amount in inventory.items():
+        print(f"- {item}: {amount}")
+
 
 def craft(inventory: dict, item_crafted: str):
     if item_crafted not in craft_recepies:
@@ -12,7 +28,7 @@ def craft(inventory: dict, item_crafted: str):
         if item_needed not in inventory:
             hasAll = False
             break
-    # 3. Якщо є
+
     if hasAll:
         for item_needed in items_needed:
             inventory[item_needed] -= 1
@@ -22,11 +38,9 @@ def craft(inventory: dict, item_crafted: str):
             inventory[item_crafted] += 1
         else:
             inventory[item_crafted] = 1
+        print(f"Вы скрафтили: {item_crafted}!")
     else:
-        print(f"You don't have all the items. Items needed: {items_needed}")
-    #   3.1 Вилучити предмети з інвентарю
-    #   3.2 Додати предмет крафту до інвентарю
-    # 4. Якщо немає - вивести повідомлення
+        print(f"Нету нужный предметов,{items_needed}")
 
 
 inventory = {
@@ -34,31 +48,29 @@ inventory = {
     "энергетик": 1,
     "аптечка": 1,
     "марля": 1,
-    "спирт": 2
+    "спирт": 1
 }
-
-
 
 shop_prices = {
     "энергетик": 8,
     "батончик": 12,
     "марля": 15
 }
-energy = 50
-import random
 
+energy = 50
 energy_limit = 100
 level = 1
 hunger = 50
 coins = 20
+
 print("Бот активен!,доступные комманды:stats, train, rest, exit,see inventory,drink,eat,bet,shop,craft ")
 
 while True:
     command = input("Что собираетесь делать?").strip().lower()
 
     match command:
-        case "/bet":
-            bet = int(input(f"У тебя {coins} монет. Сколько ставишь? "))
+        case "bet":
+            bet = int(input(f"У тебя {coins} монет, Сколько ставишь? "))
             if bet > coins or bet <= 0:
                 print("Нету денег!")
             else:
@@ -74,12 +86,12 @@ while True:
                     print("Ничья!")
 
         case "craft":
-            item = input("Что будете крафтить? ")
+            item = input("Что будете крафтить? ").strip().lower()
             craft(inventory, item)
 
-        case "/shop":
+        case "shop":
             print("Привет дружище!, в наличии у нас", shop_prices)
-            item = input("Что берешь? ").strip().lower()
+            item = input("Что берешь?").strip().lower()
             if item in shop_prices:
                 price = shop_prices[item]
                 if coins >= price:
@@ -92,7 +104,7 @@ while True:
                 print("Такого товара пока нету")
 
         case "stats":
-            print(f"Твой уровень:{level}, Енергия:{energy}, Насыщенность:{hunger}, Капитал:{coins}")
+            show_stats(level, energy, hunger, coins)
 
         case "train":
             if energy >= 15:
@@ -104,12 +116,9 @@ while True:
                 print("Недостаточно энергии для тренировки!")
 
         case "see inventory":
-            for item in inventory:
-                print(f"- {item}")
-            if len(inventory) == 0:
-                print("- инвентарь пуст")
+            see_inventory()
 
-        case "/drink":
+        case "drink":
             if "энергетик" in inventory:
                 inventory.remove("энергетик")
                 energy += 20
@@ -119,7 +128,7 @@ while True:
             else:
                 print("энергетик закончился")
 
-        case "/eat":
+        case "eat":
             if "батончик" in inventory:
                 inventory.remove("батончик")
                 hunger += 20
@@ -127,13 +136,13 @@ while True:
             else:
                 print("батончиков нету")
 
-        case "/rest":
+        case "rest":
             energy += 10
             if energy > energy_limit:
                 energy = energy_limit
             print(f"Вы отлично отдохнули! Енергия:{energy}")
 
-        case "/exit":
+        case "exit":
             print("Закрытие бота")
             break
 
