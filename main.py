@@ -4,6 +4,40 @@ craft_recepies = {
     "аптечка": ("марля", "спирт")
 }
 
+energy_limit = 100
+
+def drink(current_energy: int,inventory: dict)-> int:
+    if "энергетик" in inventory:
+        inventory["энергетик"] -= 1
+        if inventory["энергетик"] <= 0:
+            inventory.pop("энергетик")
+        current_energy += 20
+        if current_energy > energy_limit:
+            current_energy = energy_limit
+        print(f"Вы выпили энергетик! Енергия:{current_energy}")
+    else:
+        print("энергетик закончился")
+    return current_energy
+
+
+def train(energy: int, level: int)-> tuple[int, int]:
+    if energy >= 15:
+        energy -= 15
+        level += 1
+        print(f"Вы потренировались, уровень повышен! Ваш уровень:{level}")
+        print(f"Осталось енергии:{energy}")
+    else:
+        print("Недостаточно энергии для тренировки!")
+    return energy, level
+
+
+def rest(current_energy: int)-> int:
+    current_energy += 10
+    if current_energy > energy_limit:
+        current_energy = energy_limit
+    print(f"Вы отлично отдохнули! Енергия:{current_energy}")
+    return current_energy
+
 
 def show_stats(level: int, energy: int, hunger: int, coins: int):
     print(f"Твой уровень:{level}, Енергия:{energy}, Насыщенность:{hunger}, Капитал:{coins}")
@@ -58,7 +92,6 @@ shop_prices = {
 }
 
 energy = 50
-energy_limit = 100
 level = 1
 hunger = 50
 coins = 20
@@ -107,26 +140,13 @@ while True:
             show_stats(level, energy, hunger, coins)
 
         case "train":
-            if energy >= 15:
-                energy -= 15
-                level += 1
-                print(f"Вы потренировались, уровень повышен! Ваш уровень:{level}")
-                print(f"Осталось енергии:{energy}")
-            else:
-                print("Недостаточно энергии для тренировки!")
+            energy, level= train(energy, level)
 
         case "see inventory":
             see_inventory()
 
         case "drink":
-            if "энергетик" in inventory:
-                inventory.remove("энергетик")
-                energy += 20
-                if energy > energy_limit:
-                    energy = energy_limit
-                print(f"Вы выпили энергетик! Енергия:{energy}")
-            else:
-                print("энергетик закончился")
+            energy = drink(energy, inventory)
 
         case "eat":
             if "батончик" in inventory:
@@ -137,10 +157,7 @@ while True:
                 print("батончиков нету")
 
         case "rest":
-            energy += 10
-            if energy > energy_limit:
-                energy = energy_limit
-            print(f"Вы отлично отдохнули! Енергия:{energy}")
+            energy = rest(energy)
 
         case "exit":
             print("Закрытие бота")
